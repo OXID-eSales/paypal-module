@@ -772,7 +772,7 @@ class AjaxPaymentController extends BaseController
         ) {
             $this->logger->log('warning', 'Cancel rejected: shop order is already successfully paid');
             $this->outputJson([
-                'status' => 'error'
+                'status' => 'cancel_blocked'
             ]);
         }
     }
