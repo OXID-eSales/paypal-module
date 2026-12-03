@@ -333,7 +333,8 @@ class ViewConfig extends ViewConfig_parent
             (
                 (
                     $className === 'order' &&
-                    !$acdcSessionActive
+                    !$acdcSessionActive &&
+                    $this->isPayPalPaymentSelected()
                 ) ||
                 $className !== 'order'
             )
@@ -341,6 +342,19 @@ class ViewConfig extends ViewConfig_parent
             $showButton = true;
         }
         return $showButton;
+    }
+
+    /**
+     * Whether the payment selected in the checkout is one of this module. On the order page the
+     * PayPal JS SDK is only loaded then: another module's payment (e.g. PayPal via Adyen) may load
+     * its own PayPal SDK there, and two SDKs on one page destroy each other's components
+     * ("zoid destroyed all components"), so the other module's PayPal window closes right away.
+     */
+    public function isPayPalPaymentSelected(): bool
+    {
+        $paymentId = Registry::getSession()->getBasket()->getPaymentId();
+
+        return is_string($paymentId) && PayPalDefinitions::isPayPalPayment($paymentId);
     }
 
     public function showPayPalExpressInBasket(): bool

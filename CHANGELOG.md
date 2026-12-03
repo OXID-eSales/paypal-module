@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2.10.5] - unreleased
+
+### FIX
+
+- PayPal via another payment module closed its PayPal window right after opening when this module was active as well. On the order page this module loaded its PayPal JS SDK whatever payment the customer had chosen: for the order button (`checkout_order_btn_submit_bottom`, Flow and Wave) and for the express button in the mini basket. A payment of another module that also uses PayPal, e.g. PayPal via Adyen (`osc/adyen`, payment `oscadyenpaypal`), loads its own PayPal SDK on the same page, and two PayPal SDKs on one page destroy each other's components ("zoid destroyed all components" in the browser console). On the order page the SDK is now only loaded when a payment of this module is selected (new `ViewConfig::isPayPalPaymentSelected()`, used in `showPayPalExpressInMiniBasket()` and in both order templates). Other pages are not changed. Files touched: `src/Core/ViewConfig.php`, `views/tpl/{flow,wave}/page/checkout/checkout_order_btn_submit_bottom.tpl`, `tests/Unit/Core/ViewConfigPayPalPaymentSelectedTest.php`.
+- The same change was made in the OXID 7 module `osc/paypal-module` (3.9.5-rc.1).
+
 ## [2.10.4] - 2026-12-03
 
 ### Added

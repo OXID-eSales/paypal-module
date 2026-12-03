@@ -5,7 +5,9 @@
 [{/if}]
 [{assign var="oConfig" value=$oViewConf->getConfig()}]
 [{assign var="PayPalSDKJS" value=$oConfig->getGlobalParameter("PayPalSDKJS")}]
-[{if !$PayPalSDKJS}]
+[{* only for a payment of this module: another module's PayPal (e.g. via Adyen) loads its own
+    PayPal SDK on this page, and two SDKs destroy each other's components *}]
+[{if !$PayPalSDKJS && $oViewConf->isPayPalPaymentSelected()}]
     [{capture assign="PayPalSDKJS"}]
         [{assign var="commitFlow" value=false}]
         [{if "oscpaypal" == $paymentId}]
