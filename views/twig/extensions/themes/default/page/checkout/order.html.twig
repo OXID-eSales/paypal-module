@@ -63,7 +63,9 @@
     {% set paymentId = oView.getPayment().getId() %}
     {% set oConfig = oViewConf.getConfig() %}
     {% set PayPalSDKJS = oConfig.getGlobalParameter("PayPalSDKJS") %}
-    {% if not PayPalSDKJS %}
+    {# only for a payment of this module: another module's PayPal (e.g. via Adyen) loads its own
+       PayPal SDK on this page, and two SDKs destroy each other's components #}
+    {% if not PayPalSDKJS and oViewConf.isPayPalPaymentSelected() %}
         {% set PayPalSDKJS %}
             {% set commitFlow = false %}
             {% if "oscpaypal" == paymentId %}

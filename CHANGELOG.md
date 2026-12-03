@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [3.9.5] - unreleased
+
+### FIX
+
+- PayPal via another payment module closed its PayPal window right after opening when this module was active as well. On the order page this module loaded its PayPal JS SDK whatever payment the customer had chosen: for the order button (`checkout_order_btn_submit_bottom`, Smarty Flow/Wave and the Twig themes) and for the express button in the mini basket. A payment of another module that also uses PayPal, e.g. PayPal via Adyen (`osc/adyen-module`, payment `oscadyenpaypal`), loads its own PayPal SDK on the same page, and two PayPal SDKs on one page destroy each other's components ("zoid destroyed all components" in the browser console). On the order page the SDK is now only loaded when a payment of this module is selected (new `ViewConfig::isPayPalPaymentSelected()`, used in `showPayPalExpressInMiniBasket()` and in the three order templates). Other pages are not changed. Files touched: `src/Core/ViewConfig.php`, `views/smarty/frontend/{flow,wave}/page/checkout/checkout_order_btn_submit_bottom.tpl`, `views/twig/extensions/themes/default/page/checkout/order.html.twig`, `tests/Unit/Core/ViewConfigPayPalPaymentSelectedTest.php`.
+
 ## [3.9.4] - 2026-12-03
 
 ### Added
