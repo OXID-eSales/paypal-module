@@ -12,6 +12,8 @@ use OxidEsales\Eshop\Core\DatabaseProvider;
 use OxidEsales\Eshop\Core\Exception\UserException;
 use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\Eshop\Application\Model\User;
+use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
+use OxidEsales\EshopCommunity\Internal\Domain\Authentication\Bridge\PasswordServiceBridgeInterface;
 use OxidSolutionCatalysts\PayPal\Core\Utils\PayPalAddressResponseToOxidAddress;
 use OxidSolutionCatalysts\PayPalApi\Model\Orders\Order;
 
@@ -85,10 +87,36 @@ class UserComponent extends UserComponent_parent
         }
 
         Registry::getSession()->setVariable('usr', $user->getId());
+        $this->bindSessionLoginToken($user);
         $this->setUser($user);
         $this->setLoginStatus(USER_LOGIN_SUCCESS);
 
         return true;
+    }
+
+    /**
+     * Binds the session to the user's current password hash, as the shop does for its own
+     * logins (User::login(), UserComponent::createUser()). Without this token a strict
+     * session check (e.g. the "strict mode" of the OXID security module) treats the
+     * session as unverifiable and logs the customer out on the next request; with it,
+     * a later password change ends this session like any other.
+     */
+    protected function bindSessionLoginToken(User $user): void
+    {
+        // OXID 7.6+: core API, token format sha256 of the password hash
+        if (method_exists($user, 'setSessionLoginToken')) {
+            $user->setSessionLoginToken();
+            return;
+        }
+
+        // OXID 7.2 - 7.5: token format of UserComponent::createUser(); older shops ignore it
+        $passwordService = ContainerFactory::getInstance()
+            ->getContainer()
+            ->get(PasswordServiceBridgeInterface::class);
+        Registry::getSession()->setVariable(
+            'login-token',
+            $passwordService->hash((string)$user->getFieldData('oxpassword'))
+        );
     }
 
     /**
