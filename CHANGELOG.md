@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Express checkout with "Login with PayPal email" (`oscPayPalLoginWithPayPalEMail`): the customer was signed in without a session login token. Since OXID 7.2 the shop stores this token at every login (`login-token`, derived from the password hash) and logs the session out when the password changes; a session without it cannot be verified. The OXID security module (`oxid-esales/security-module`, 7.6, session eviction in strict mode) logs such a session out on the next request, which removes the selected payment as well, so the Express checkout broke right after the approval at PayPal. `Component\UserComponent::loginPayPalCustomer()` now binds the token as the shop does for its own logins (`bindSessionLoginToken()`: `User::setSessionLoginToken()` on OXID 7.6, the token format of `UserComponent::createUser()` on 7.2 - 7.5, ignored by older shops). A later password change now also ends a session opened this way. The guest Express checkout was not affected, it goes through `createUser()`. Not needed in the OXID 6 module `osc/paypal`: OXID 6 has no session login token. Files touched: `src/Component/UserComponent.php`, `tests/Integration/Component/SessionLoginTokenTest.php`.
 
+### CHANGED
+
+- Development dependencies only, the shipped module is not changed: `npm audit fix` for the build tool chain (`package-lock.json`); the built assets stay byte-identical. Playwright for the e2e tests updated to ^1.55.1 (`tests/e2e/playwright/package.json`); the unused `mochawesome`, `mochawesome-merge` and `mochawesome-report-generator` removed. The remaining audit warnings belong to Grunt, which has no fixed release.
+- The same change was made in the OXID 6 module `osc/paypal` (2.10.5-rc.2).
+
 ## [3.9.4] - 2026-12-03
 
 ### Added
