@@ -2,14 +2,11 @@
   "name": "paypal-playwright",
   "version": "1.0.0",
   "devDependencies": {
-    "@playwright/test": "^1.51.0",
-    "dotenv": "^17.0.1",
-    "mochawesome": "^7.1.3",
-    "mochawesome-merge": "^5.0.0",
-    "mochawesome-report-generator": "^6.2.0"
+    "@playwright/test": "^1.55.1",
+    "dotenv": "^17.0.1"
   },
   "dependencies": {
-    "playwright": "^1.53.2"
+    "playwright": "^1.55.1"
   },
   "scripts": {
     "test:pw": "playwright test",

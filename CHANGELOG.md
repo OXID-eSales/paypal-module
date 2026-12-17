@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - PayPal via another payment module closed its PayPal window right after opening when this module was active as well. On the order page this module loaded its PayPal JS SDK whatever payment the customer had chosen: for the order button (`checkout_order_btn_submit_bottom`, Flow and Wave) and for the express button in the mini basket. A payment of another module that also uses PayPal, e.g. PayPal via Adyen (`osc/adyen`, payment `oscadyenpaypal`), loads its own PayPal SDK on the same page, and two PayPal SDKs on one page destroy each other's components ("zoid destroyed all components" in the browser console). On the order page the SDK is now only loaded when a payment of this module is selected (new `ViewConfig::isPayPalPaymentSelected()`, used in `showPayPalExpressInMiniBasket()` and in both order templates). Other pages are not changed. Files touched: `src/Core/ViewConfig.php`, `views/tpl/{flow,wave}/page/checkout/checkout_order_btn_submit_bottom.tpl`, `tests/Unit/Core/ViewConfigPayPalPaymentSelectedTest.php`.
 - The same change was made in the OXID 7 module `osc/paypal-module` (3.9.5-rc.1).
 
+### CHANGED
+
+- Development dependencies only, the shipped module is not changed: `npm audit fix` for the build tool chain (`resources/package-lock.json`); the built assets stay byte-identical. Playwright for the e2e tests updated to ^1.55.1 (`tests/e2e/playwright/package.json`, `package-lock.json`); the unused `mochawesome`, `mochawesome-merge` and `mochawesome-report-generator` removed. The remaining audit warnings belong to Grunt, which has no fixed release.
+- The same change was made in the OXID 7 module `osc/paypal-module` (3.9.5-rc.3).
+
 ## [2.10.4] - 2026-12-03
 
 ### Added
